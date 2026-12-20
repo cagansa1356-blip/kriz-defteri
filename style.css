@@ -1,0 +1,54 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a2e);--ink:light-dark(#14213d,#e8edf6);--soft:light-dark(#4a5670,#a9b4c8);--delft:#1d3a6e;--band:light-dark(#1d3a6e,#16294d);--red:#d7263d;--line:light-dark(#dfe4ee,#26375a);--card:light-dark(#f3f6fb,#14223d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,34px);margin-top:1.6em}
+h3{font-size:22px}
+header.site{background:var(--band);color:#fff}
+header.site nav{max-width:1240px;margin:auto;padding:14px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header.site .logo{font-family:"DM Serif Display",serif;font-size:24px;text-decoration:none;margin-inline-end:auto;display:flex;gap:8px;align-items:center}
+header.site .logo svg{width:22px;height:22px}
+header.site nav a{text-decoration:none;font-size:16px;padding:10px 0}
+header.site nav a:hover,header.site nav a:focus-visible{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:6px}
+.hero{background:var(--band);color:#fff}
+.hero .in{max-width:1240px;margin:auto;padding:40px 20px 56px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero p.lead{font-size:20px;color:#d6def0;max-width:60ch}
+.hero .meta{color:#aebcdc;font-size:15px}
+.hero svg.tulip{width:100%;max-height:440px}
+@media(max-width:760px){.hero .in{grid-template-columns:1fr}.hero svg.tulip{max-height:260px;order:-1}}
+main{max-width:1240px;margin:auto;padding:24px 20px 60px}
+article{max-width:70ch;margin:auto}
+article p,article li{color:var(--ink)}
+article blockquote{margin:1.4em 0;padding:4px 0 4px 20px;border-inline-start:4px solid var(--red);font-size:19px;color:var(--soft)}
+.toc{display:flex;gap:16px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;margin-bottom:20px}
+.toc a{flex:none;text-decoration:none;color:var(--soft);padding:8px 0}
+.toc a:hover{color:var(--red)}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:28px 0}
+.figs div{background:var(--card);padding:18px;border-radius:6px}
+.figs b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:34px;color:var(--red);line-height:1.1}
+.figs span{font-size:15px;color:var(--soft)}
+.timeline{list-style:none;padding:0;margin:24px 0}
+.timeline li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.timeline time{font-weight:700;color:var(--red)}
+@media(max-width:520px){.timeline li{grid-template-columns:1fr;gap:2px}}
+.myth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin:24px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.myth div{padding:14px 16px;border-top:1px solid var(--line);font-size:16px}
+.myth div:nth-child(-n+2){border-top:0;font-weight:700;background:var(--card)}
+.myth div:nth-child(odd){border-inline-end:1px solid var(--line)}
+@media(max-width:560px){.myth{grid-template-columns:1fr}.myth div:nth-child(odd){border-inline-end:0}.myth div:nth-child(2){display:none}.myth div:nth-child(even):not(:nth-child(2))::before{content:"Kaynaklar ne diyor: ";font-weight:700}.myth div:nth-child(odd):not(:first-child)::before{content:"Efsane: ";font-weight:700}}
+.sources{font-size:15px;color:var(--soft)}
+.sources li{margin-bottom:6px}
+.note{background:var(--card);padding:16px 18px;border-radius:6px;font-size:15px;color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.post{display:block;text-decoration:none;background:var(--card);padding:22px;border-radius:6px}
+.post:hover h3,.post:focus-visible h3{color:var(--red)}
+.post p{color:var(--soft);font-size:16px;margin:0}
+.post .soon{font-size:14px;color:var(--soft)}
+footer{background:var(--band);color:#c8d2ea;font-size:14px}
+footer .in{max-width:1240px;margin:auto;padding:28px 20px}
+footer p{max-width:80ch;margin:0 0 8px}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
