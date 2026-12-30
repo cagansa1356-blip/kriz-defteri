@@ -12,6 +12,7 @@ header.site nav{max-width:1240px;margin:auto;padding:14px 20px;display:flex;gap:
 header.site .logo{font-family:"DM Serif Display",serif;font-size:24px;text-decoration:none;margin-inline-end:auto;display:flex;gap:8px;align-items:center}
 header.site .logo svg{width:22px;height:22px}
 header.site nav a{text-decoration:none;font-size:16px;padding:10px 0}
+@media(max-width:480px){header.site nav{gap:14px;padding-inline:16px}header.site .logo{font-size:20px;gap:5px}header.site nav a{font-size:15px}}
 header.site nav a:hover,header.site nav a:focus-visible{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:6px}
 .hero{background:var(--band);color:#fff}
 .hero .in{max-width:1240px;margin:auto;padding:40px 20px 56px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
@@ -52,3 +53,16 @@ footer{background:var(--band);color:#c8d2ea;font-size:14px}
 footer .in{max-width:1240px;margin:auto;padding:28px 20px}
 footer p{max-width:80ch;margin:0 0 8px}
 a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+/* Manzara: sayfanın arkasında sabit durur, yazılar okunaklı bir yaprağın üstünde kalır */
+html{background:var(--bg)}
+body{background:none;--sky:url(manzara-gunduz.svg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{--sky:url(manzara-gece.svg)}}
+:root[data-theme=dark] body{--sky:url(manzara-gece.svg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--sky) center bottom/cover no-repeat}
+.hero{background:var(--band) url(ufuk.svg) center bottom/max(100%,900px) auto no-repeat}
+.hero .in{padding-bottom:clamp(290px,31vw,540px)}
+main{width:calc(100% - 28px);max-width:1140px;margin:36px auto clamp(200px,34vh,340px);padding:20px clamp(16px,3vw,40px) 40px;border-radius:10px;background:light-dark(#fffffff0,#0f1a2ef0)}
+main>h2:first-child{margin-top:.5em}
+header.site .logo span{line-height:1.15}
+header.site .logo small{font:400 14px/1.2 "Source Serif 4",Georgia,serif;color:#d6def0;white-space:nowrap;margin-inline-start:4px}
+@media(max-width:560px){header.site .logo small{display:block;font-size:13px;margin:0}}

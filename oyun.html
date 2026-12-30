@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borsa Oyunu | Kriz Defteri</title>
+<meta name="claude:search" content="Türkçe bir ekonomi tarihi blogunun oyun sayfası. Borsa Oyunu, uydurma beş şirketle oynanan 10 turluk bir borsa ve karar oyunu: haberi okur, al, sat ya da bekle dersin, doğru cevabı, nedenini ve tarihte yaşanmış benzer bir olayı görürsün; kaynaklar sayfanın altında listelenir. Gece şehrindeki binalar fiyatla uzayıp kısalır. Finans bilgi yarışması, borsa simülasyonu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--ok:light-dark(#1b7a43,#6fd39a);--no:light-dark(#b81d31,#ff8b98)}
+.stage{background:#16294d;color:#fff}
+.stage .in{max-width:1000px;margin:auto;padding:20px 16px 0}
+.top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,44px);margin:0}
+.stats{display:flex;gap:24px;margin:0}
+.stats dt{font-size:14px;color:#c3cfe8}
+.stats dd{margin:0;font:400 24px/1.2 "DM Serif Display",Georgia,serif}
+.city{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,18px);margin-top:10px;border-bottom:6px solid #0c1830}
+.city svg{display:block;width:100%;overflow:visible}
+.city g.body,.city g.roof{transition:transform .7s ease}
+.city div{opacity:.6;transition:opacity .3s}.city div.on{opacity:1}
+.names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.5vw,18px);text-align:center;font-size:clamp(13px,2vw,16px);line-height:1.3;padding:10px 0 14px}
+.names b{display:block;padding-bottom:5px}.names span{display:block;color:#c3cfe8}.names .on b{text-decoration:underline;text-decoration-color:#ff6b7c;text-decoration-thickness:3px;text-underline-offset:5px}
+main.game{max-width:800px;padding-top:22px}
+.game h2{margin:4px 0 10px;outline:0}
+.game .who{margin:0;color:var(--soft);font-size:16px}
+.acts{display:grid;gap:10px;margin:18px 0}
+.game button{font:inherit;color:var(--ink);cursor:pointer;min-height:48px;border-radius:6px;border:2px solid var(--line);background:var(--card);padding:12px 16px;text-align:start}
+.game button:hover:not(:disabled){border-color:var(--red)}
+.game button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.game button:disabled{cursor:default;opacity:1}
+.game button.ok{border-color:var(--ok)}.game button.no{border-color:var(--no)}
+.game button small{display:block;font-size:14px;color:var(--soft)}
+.game button.ok small{color:var(--ok);font-weight:700}.game button.no small{color:var(--no);font-weight:700}
+.game button.go{background:#c21f34;border-color:#c21f34;color:#fff;font-weight:700;padding-inline:28px}
+.why{background:var(--card);border-radius:6px;padding:18px 20px;margin:0 0 16px}
+.why strong{display:block;font:400 24px/1.2 "DM Serif Display",Georgia,serif;margin-bottom:6px}
+.why p{margin:0 0 8px}.why .ok{color:var(--ok)}.why .no{color:var(--no)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hist{border:1px solid var(--line);background:none}.hist h3{margin-bottom:6px}.refs{font-size:15px;color:var(--soft);margin-top:14px}.refs summary{cursor:pointer;padding:12px 0;font-weight:700}.refs li{margin-bottom:8px}
+.row+.who{margin:14px 0 18px!important}.missed{padding-inline-start:1.2em}.missed li{margin-bottom:10px}
+@media(max-width:420px){.names b{letter-spacing:-.5px}.stats{gap:16px}.stats dd{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="site"><nav>
+  <a class="logo" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11" stroke="#7fb069" stroke-width="2"/><path d="M6 4c0 6 2 8 6 8s6-2 6-8l-3 3-3-4-3 4z" fill="#d7263d"/></svg><span>Kriz Defteri <small>by Çağan Salman</small></span></a>
+  <a href="index.html">Yazılar</a>
+  <a href="oyun.html">Oyun</a>
+  <a href="hakkinda.html">Hakkında</a>
+</nav></header>
+<section class="stage"><div class="in">
+  <div class="top"><h1>Borsa Oyunu</h1><dl class="stats"><div><dt>Tur</dt><dd id="tur">1/10</dd></div><div><dt>Doğru</dt><dd id="dogru">0</dd></div><div><dt>Toplam coin</dt><dd id="coin">100.000</dd></div></dl></div>
+  <div class="city" id="city" aria-hidden="true"></div>
+  <div class="names" id="names"></div>
+</div></section>
+<main class="game">
+  <div id="play" aria-live="polite"></div>
+  <p class="note">Nasıl oynanır: 50.000 coin nakdin ve her şirkette 10.000 coin'lik hissen var. Haberi oku, kararını ver. Alırsan nakdinin yarısı, satarsan o hissenin yarısı işlem görür; her işlem %2 komisyon keser. <strong>Oyunla ilgili tarihi olaylar haricinde her şey kurgudur.</strong> Oyundaki şirketlerin gerçek kişi, şirket ve markalarla ilgisi yoktur, benzerlikler öylesinedir. Gerçek piyasada aynı haber farklı sonuç verebilir; oyun yatırım tavsiyesi değildir.</p>
+  <details class="refs"><summary>Tarihi olayların kaynakları</summary><ul id="refs"></ul></details>
+</main>
+<footer><div class="in">
+  <p><strong>Kriz Defteri</strong> · Ekonomi tarihinin büyük balonları, krizleri ve dersleri, Türkçe.</p>
+  <p>Bu sitedeki içerikler eğitim ve genel bilgi amaçlıdır; yatırım danışmanlığı veya yatırım tavsiyesi niteliği taşımaz.</p>
+</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+const F=n=>Math.round(n).toLocaleString('tr-TR');
+// Şirketler: ad, sektör, bina rengi, çatı çizimi (0,0 = çatının ortası)
+const CO=[
+ ['Salman Panel','Elektrik','#d7263d','<circle cx="34" cy="-72" r="17" fill="#ffd34d"/><path d="M34-98v-9M34-46v9M8-72h-9M60-72h9M16-90l-6-6M52-54l6 6M52-90l6-6M16-54l-6 6" stroke="#ffd34d" stroke-width="4"/><path d="M-38 0v-14M16 0v-14" stroke="#e8edf6" stroke-width="4"/><path d="M-54-10L-38-46H34L18-10z" fill="#2f6fd0" stroke="#e8edf6" stroke-width="3"/><path d="M-30-10l16-36M-6-10l16-36M-46-28h72" stroke="#e8edf6" stroke-width="2"/>'],
+ ['Vızzbit','Yazılım','#6b5bd2','<path d="M-34 0h68l-12-18h-44z" fill="#8d80e6"/><path d="M0-18v-38" stroke="#e8edf6" stroke-width="4"/><ellipse cx="2" cy="-68" rx="17" ry="11" fill="#ffd34d"/><path d="M-3-78v20M6-78v20" stroke="#222" stroke-width="4"/><ellipse cx="-3" cy="-85" rx="6" ry="10" fill="#dff"/><ellipse cx="9" cy="-85" rx="6" ry="10" fill="#dff"/>'],
+ ['Lokumbara','Gıda','#e58aa8','<path d="M38 0v-46h18v46z" fill="#b85f7e"/><circle cx="50" cy="-58" r="9" fill="#cfd8ea"/><circle cx="62" cy="-70" r="12" fill="#cfd8ea"/><rect x="-50" y="-30" width="36" height="30" rx="7" fill="#ffd0de"/><rect x="-8" y="-30" width="36" height="30" rx="7" fill="#c9efc0"/><rect x="-29" y="-58" width="36" height="30" rx="7" fill="#ffe7a8"/>'],
+ ['Martıkanat','Havayolu','#3aa0c9','<path d="M-14 0l-8-34h44l-8 34z" fill="#e8edf6"/><path d="M-28-52h56l-6 20h-44z" fill="#bdeaff"/><path d="M-32-58h64v7h-64z" fill="#fff"/><path d="M-48-92q50-14 84-2q8 6-4 9l-70 5q-8-2-10-12z" fill="#fff"/><path d="M-6-88l-14 24h12l22-25z" fill="#d7263d"/><path d="M-46-91l-10-16h12l12 14z" fill="#d7263d"/>'],
+ ['Kiremitya','Konut','#c4703a','<path d="M-62 0L0-34L62 0z" fill="#8d4720"/><path d="M26-14v-84" stroke="#ffd34d" stroke-width="6"/><path d="M-42-92h88" stroke="#ffd34d" stroke-width="6"/><path d="M-30-92v28" stroke="#e8edf6" stroke-width="2"/><rect x="-40" y="-64" width="20" height="13" fill="#e58a55"/>']
+];
+// a: 1 al, 0 bekle, -1 sat · m: şirketin fiyat değişimi · o: diğer şirketlere etkisi
+const A=1,B=0,S=-1;
+const EV=[
+{k:0,m:.14,r:A,t:'Salman Panel 10 yıllık satış sözleşmesi imzaladı',d:'Büyük bir sanayi bölgesi, on yıl boyunca elektriğini sabit fiyattan Salman Panel\'den alacak. Haber az önce şirketin resmî açıklamasıyla duyuruldu. Hisse henüz pek kıpırdamadı.',c:['Al, uzun süreli gelir geliyor','Bekle, on yıl çok uzun','Sat, iyi haberde satılır'],w:'Kaynak resmî, gelir uzun süreli ve fiyat haberi henüz yansıtmıyor. Üçü bir aradaysa haber gerçekten değer taşır.'},
+{k:0,m:0,r:B,t:'"Salman Panel\'in genel müdürü kaçıyor!"',d:'Kim olduğu belli olmayan bir sosyal medya hesabı böyle yazdı. Paylaşım hızla yayılıyor. Şirketten ya da ciddi bir haber kaynağından tek kelime yok.',c:['Al, herkes korkarken girilir','Bekle, önce doğrulanmasını iste','Sat, ateş olmayan yerden duman çıkmaz'],w:'Kaynağı belirsiz söylenti bilgi değildir. Haber akşama yalanlandı, fiyat yerinde kaldı. İşlem yapan yalnızca komisyon ödedi.'},
+{k:0,m:-.16,r:S,t:'Güneş üç aydır yüzünü göstermiyor',d:'Bulutlu geçen aylar yüzünden Salman Panel\'in güneş santrallerinde üretim yarıya indi. Şirket yıl sonu kâr beklentisini resmen düşürdü. Üstelik büyük bir borç ödemesi de iki ay sonra.',c:['Al, güneş nasılsa açar','Bekle, hava durumu geçicidir','Sat, gelir düştü ve borç yaklaşıyor'],w:'Bulutlar geçici olabilir ama borcun tarihi bellidir. Gelir düşerken yaklaşan borç, geçici bir sorunu kalıcı hale getirebilir.'},
+{k:1,m:-.28,r:S,t:'Vızzbit bir ayda üçe katlandı',d:'Şirketin geliri neredeyse hiç artmadı. Yine de berberden taksiciye herkes Vızzbit konuşuyor. En sık duyulan cümle: "Bu sefer farklı."',c:['Al, treni kaçırma','Bekle, daha da çıkar','Sat, fiyat gelirden koptu'],w:'Fiyat, şirketin kazancından değil başkasının daha pahalıya alacağı umudundan besleniyordu. Balonların ortak özelliği budur. Ne zaman söneceğini kimse bilemez, ama riski azaltmak mantıklıydı.'},
+{k:1,m:-.18,r:S,t:'Vızzbit\'te müşteri verileri sızdı',d:'Şirket açığı iki hafta önce fark etmiş ama kimseye söylememiş. İki büyük müşteri sözleşmesini dondurdu. Hisse şimdilik az düştü.',c:['Al, düşüş fırsattır','Bekle, herkesin başına gelir','Sat, güven ve gelir birlikte gidiyor'],w:'Asıl sorun sızıntıdan çok gizlenmesi. Güven kaybı müşteri kaybına dönüştü bile, yani zarar henüz fiyata tam yansımadı.'},
+{k:1,m:.15,r:A,t:'Vızzbit ilk kez kâr açıkladı',d:'Abone sayısı bir yılda ikiye katlandı, giderler ise sabit kaldı. Bugün gündem başka bir konuyla dolu, açıklama pek fark edilmedi.',c:['Al, büyüme kâra dönüşmüş','Bekle, kimse konuşmuyorsa önemsizdir','Sat, yazılım şirketleri risklidir'],w:'Gelir büyürken giderin sabit kalması, yeni abonelerin neredeyse doğrudan kâra yazılması demek. Bir haberin sessiz geçmesi önemsiz olduğunu göstermez.'},
+{k:2,m:0,r:B,t:'Lokumbara\'nın kârı %20 arttı',d:'Güzel haber, ama piyasa haftalardır tam olarak %20 bekliyordu. Hisse de bu beklentiyle zaten epey yükselmişti.',c:['Al, kâr artışı kâr artışıdır','Bekle, haber fiyatın içinde','Sat, artık daha iyisi olmaz'],w:'Buna "fiyatlanmış" haber denir. Fiyatı oynatan şey haberin iyi olması değil, beklenenden farklı olmasıdır.'},
+{k:2,m:-.12,r:S,t:'Şeker fiyatı ikiye katlandı',d:'Şeker, Lokumbara\'nın en büyük gideri. Marketlerle yaptığı sözleşmeler yüzünden bir yıl boyunca ürünlerine zam yapamıyor.',c:['Al, insanlar tatlıdan vazgeçmez','Bekle, şeker yakında düşer','Sat, maliyet arttı, zam yapamıyor'],w:'Satış aynı kalsa bile her üründen kazanılan para eriyor. Maliyet artışını fiyata yansıtamayan şirketin kâr marjı daralır.'},
+{k:2,m:.12,r:A,t:'Lokumbara\'nın en büyük rakibi kapandı',d:'Rakibin fabrikası üretimi tamamen durdurdu. Lokumbara\'nın boşta üretim kapasitesi var ve marketler sipariş için aramaya başladı.',c:['Al, talep ona kayıyor','Bekle, bize ne faydası var','Sat, sektör bitiyor demek ki'],w:'Kritik ayrıntı boş kapasiteydi: yeni fabrika kurmadan daha çok satabiliyor. Rakibin sorunu tüm sektörün sorunu olsaydı cevap değişirdi.'},
+{k:3,m:.13,r:A,o:{0:-.03},t:'Uçak yakıtı sert ucuzladı',d:'Martıkanat\'ın en büyük gideri yakıt. Yaz biletlerinin çoğunu eski, yüksek fiyattan sattı bile. Şirket yakıtını günlük fiyattan alıyor.',c:['Al, gider düştü, gelir tahmini yüksek','Bekle, yakıtın hisseyle ilgisi yok','Sat, ucuz yakıt kötüye işaret'],w:'Gelir tahmini yüksek, gider ise düşüyor; bu ikisi birleşince kâr beklentisi artar. Yakıtını önceden sabit fiyata bağlamış bir şirket bundan yararlanamazdı.'},
+{k:3,m:0,r:B,p:.12,t:'"Kesin bilgi, Martıkanat yarın uçacak!"',d:'Hiç tanımadığın birinin kurduğu 40 bin kişilik bir mesaj grubundan geldi. "Hemen alın, kimseye söylemeyin" yazıyor. Hisse son bir saatte ortada haber yokken %12 yükseldi.',c:['Al, herkesten önce gir','Bekle, gruptan çık','Tersine oyna, hemen sat'],w:'Tuzağın adı "şişir ve boşalt": grubu kuranlar önceden alır, yükselen fiyattan sana satar. Fiyat akşama eski yerine döndü ve yüksekten alanlar zarar etti. Bu yöntem gerçek hayatta suçtur.'},
+{k:3,m:.01,r:B,t:'Yanardağ külü uçuşları durdurdu',d:'Uzmanlar üç gün süreceğini söylüyor. Martıkanat\'ın kasası dolu, sigortası var. Hisse sabah %8 düştü bile.',c:['Al, bütün nakdi buna ayır','Bekle, sorun kısa ve şirket sağlam','Sat, uçmayan havayolu batar'],w:'Üç günlük kayıp, kasası dolu bir şirketi değiştirmez ve düşüş zaten yaşandı. Kendine sorman gereken: "Bu olay şirketin beş yıl sonraki kazancını etkiler mi?"'},
+{k:4,m:-.17,r:S,o:{0:-.03,1:-.04},t:'Merkez bankası faizi sert artırdı',d:'Konut kredileri bir günde pahalandı. Kiremitya\'nın borcu yüksek ve faizi değişken. Elinde satılmamış 2.000 daire var.',c:['Al, ev her zaman değerlenir','Bekle, faiz bankaların derdi','Sat, hem alıcı hem borç etkilenir'],w:'Faiz artışı şirketi iki yerden vurdu: kredi çekecek alıcı azaldı, kendi borcunun maliyeti arttı. Borçlu şirketler faize en duyarlı olanlardır.'},
+{k:4,m:.16,r:A,t:'Hızlı tren Kiremitya\'nın arsalarından geçecek',d:'Güzergâh bugün resmî ihale ilanıyla kesinleşti. Şirket bu arsaları yıllar önce ucuza almıştı. Yeni istasyon tam ortalarında.',c:['Al, varlıkları değerlendi','Bekle, tren gelsin bakarız','Sat, inşaat gürültüsü değer düşürür'],w:'Bilgi resmî ve şirketin elindeki varlığın değerini doğrudan artırıyor. Aynı şey söylenti olsaydı doğru cevap beklemek olurdu.'},
+{k:4,m:-.11,r:S,t:'Kiremitya\'dan rekor kâr!',d:'Manşetler coşkulu. Raporun 14. sayfasında ise şu yazıyor: kârın tamamı genel merkez binasının satışından geldi. Daire satışları %30 düştü.',c:['Al, rekor rekordur','Bekle, kâr eden şirkete dokunulmaz','Sat, asıl iş küçülüyor'],w:'Bina bir kez satılır. Kârın büyüklüğü kadar nereden geldiği de önemlidir; tekrarlanmayan gelir, küçülen asıl işi gizleyebilir.'}
+];
+const FIN={fin:1,r:B,t:'Sarsıntılı Salı: herkes satıyor',d:'Bütün şirketler bir günde %25 düştü. Ekranlar kıpkırmızı, telefonlar susmuyor. Senin paran beş farklı sektöre dağılmış durumda, borcun yok ve bu paraya yakında ihtiyacın yok.',c:['Borç al, dipten yüklen','Bekle, planına sadık kal','Hepsini sat, kurtul'],w:'Bu oyunda piyasa sonradan toparlandı, ama toparlanma garanti değildir. Beklemeyi mümkün kılan şey cesaret değil, borçsuz ve dağıtılmış olmaktı. Borçla alanlar, fiyat toparlanmadan önce ödemeye zorlandı.'};
+// Tarihte ne oldu: başlık, anlatım, kaynak adı, kaynak adresi (EV sırasıyla, sonuncu FIN)
+const HIST=[
+ [
+  "1930, Hoover Barajı",
+  "ABD hükûmeti barajdan 50 yıl boyunca üretilecek elektriği, inşaat bitmeden sözleşmelerle sattı. Dev yatırımın geri ödemesi bu uzun süreli gelire dayanıyordu.",
+  "Utah Üniversitesi, Hoover Barajı belgeleri",
+  "https://collections.lib.utah.edu/ark:/87278/s6vt1rg9/1138683"
+ ],
+ [
+  "23 Nisan 2013, sahte tweet",
+  "AP haber ajansının hesabı ele geçirildi ve \"Beyaz Saray'da patlama\" yazıldı. Dow Jones birkaç dakikada yaklaşık 143 puan düştü, haber yalanlanınca hemen toparlandı. Panikle satanlar düşük fiyattan satmış oldu.",
+  "MPR News",
+  "https://www.mprnews.org/story/2013/04/23/news/hackers-compromise-ap-twitter-account"
+ ],
+ [
+  "1930'lar, Toz Çanağı",
+  "ABD'nin orta kesiminde kuraklık ürünü yok etti, ama çiftçilerin banka borcu yerinde duruyordu. 1933-34'te neredeyse her on çiftlikten biri el değiştirdi. Bunların yarısı, buhran ve kuraklık yüzünden zorunlu devirdi.",
+  "Ulusal Kuraklık Azaltma Merkezi (ABD)",
+  "https://drought.unl.edu/dustbowl/"
+ ],
+ [
+  "1720, Güney Denizi Balonu",
+  "Londra'da South Sea Company hissesi ocakta 128 sterlindi, yazın 1.000 sterlini aştı, aralıkta 124 sterline indi. Şirketin kazancı bu yükselişi hiçbir zaman desteklememişti.",
+  "İngiltere Ulusal Arşivleri",
+  "https://blog.nationalarchives.gov.uk/the-south-sea-bubble-of-1720"
+ ],
+ [
+  "2014-2018, Yahoo veri sızıntısı",
+  "Yahoo 2014'teki dev sızıntıyı yatırımcılara iki yıldan uzun süre açıklamadı. Sonunda şirketi satın alan Verizon'a 350 milyon dolar indirim yaptı, ayrıca 35 milyon dolar ceza ödendi.",
+  "CBS News",
+  "https://www.cbsnews.com/sacramento/news/sec-fine-2014-yahoo-hack"
+ ],
+ [
+  "Ocak 2002, Amazon'un ilk kârı",
+  "Dot-com çöküşünden sonra birçok yatırımcı internet şirketlerinden soğumuştu. Amazon o günlerde ilk çeyrek kârını açıkladı: 5 milyon dolar. Bir yıl önce aynı çeyrekte 545 milyon dolar zarar etmişti.",
+  "CNN Money",
+  "https://money.cnn.com/2002/01/22/technology/amazon/"
+ ],
+ [
+  "1969, Fama ve arkadaşlarının araştırması",
+  "Dört ekonomist New York borsasındaki 940 hisse bölünmesini inceledi. Fiyatlar asıl yükselişi bölünmeden önceki aylarda yapmıştı, sonrasında değil. Piyasa iyi haberi beklerken fiyata yazmıştı.",
+  "IFA",
+  "https://www.ifa.com/videos/tptci-the-adjustment-of-stock-prices-to-new-information"
+ ],
+ [
+  "2001, Kaliforniya elektrik krizi",
+  "Toptan elektrik fiyatı hızla yükselirken PG&E'nin müşteriye sattığı fiyat sabitti. Maliyetini yansıtamayan dev şirket 6 Nisan 2001'de iflas başvurusu yaptı.",
+  "MIT CEEPR",
+  "https://ceepr.mit.edu/workingpaper/californias-electricity-crisis/"
+ ],
+ [
+  "1991, Pan Am'ın kapanışı",
+  "Zor durumdaki Pan Am, Atlantik ötesi hatlarını Delta'ya sattı ve aralık ayında kapandı. Delta bu hatlarla bir gecede Atlantik'in büyük havayollarından biri oldu.",
+  "Delta Uçuş Müzesi",
+  "https://www.deltamuseum.org/delta-history/family-tree/pan-am"
+ ],
+ [
+  "2015, ucuzlayan petrol",
+  "Yakıt faturası 2014'e göre yaklaşık %38 azalan ABD havayolları, 2015'te 25,6 milyar dolar net kâr açıkladı. Bir yıl önceki kâr 7,5 milyar dolardı.",
+  "ABD Ulaştırma İstatistikleri Bürosu",
+  "https://www.bts.gov/newsroom/4th-quarter-2015-airline-financial-data"
+ ],
+ [
+  "1990'lar, Stratton Oakmont",
+  "Bu aracı kurum ucuza topladığı hisseleri telefonla överek şişirdi, sonra müşterilerine sattı. 1996'da meslek birliğinden atıldı. Yatırımcıların kaybı yaklaşık 200 milyon dolardı.",
+  "Vikipedi (İngilizce)",
+  "https://en.wikipedia.org/wiki/Jordan_Belfort"
+ ],
+ [
+  "Nisan 2010, Eyjafjallajökull",
+  "İzlanda'daki yanardağın külü Avrupa hava sahasını yaklaşık bir hafta kapattı. 100 binden fazla uçuş iptal oldu, havayolları 1,7 milyar dolar gelir kaybetti. Kül dağılınca uçuşlar yeniden başladı.",
+  "ABD Jeoloji Araştırmaları Kurumu",
+  "https://volcanoes.usgs.gov/volcanic_ash/ash_clouds_air_routes_eyjafjallajokull.html"
+ ],
+ [
+  "1981, Volcker'ın faiz artışları",
+  "ABD Merkez Bankası enflasyonu düşürmek için faizi %20 civarına çıkardı. Konut kredisi faizi Ekim 1981'de %18'i aştı ve yeni konut inşaatı dibe vurdu.",
+  "Marketplace",
+  "https://www.marketplace.org/story/2018/10/12/highest-mortgage-rate"
+ ],
+ [
+  "1919, Londra'da Metro-land",
+  "Metropolitan Railway, hattının yanındaki arsaları elinde tutma hakkına sahipti. 1919'da kurulan şirketi bu arsalarda konut geliştirdi. Demiryolu, boş arazileri banliyöye dönüştürdü.",
+  "Vikipedi (İngilizce)",
+  "https://en.wikipedia.org/wiki/Metro-land"
+ ],
+ [
+  "2001, Enron",
+  "Enron parlak kârlar açıklıyordu, ama borçlarını ve zararlarını yan ortaklıklarda gizliyordu. 90 doları aşan hisse, Kasım 2001 sonunda 0,26 dolara indi. Şirket 2 Aralık'ta iflas başvurusu yaptı. Oradaki sahtecilikti; Kiremitya'nınki ise raporda açıkça yazıyordu, okumak yeterliydi.",
+  "History.com",
+  "https://www.history.com/this-day-in-history/December-2/enron-files-for-bankruptcy"
+ ],
+ [
+  "1987 ve 1929",
+  "19 Ekim 1987'de Dow Jones bir günde %22,6 düştü, iki yıldan kısa sürede eski zirvesini geçti. 1929'dan sonra ise eski zirveye dönmek 1954'ü buldu. Aynı panik, iki çok farklı bekleme süresi.",
+  "Federal Reserve History",
+  "https://www.federalreservehistory.org/essays/stock-market-crash-of-1987"
+ ]
+];
+EV.forEach((e,i)=>e.h=HIST[i]);FIN.h=HIST[15];
+$('refs').innerHTML=HIST.map(h=>`<li>${h[0]}: <a href="${h[3]}" target="_blank" rel="noopener">${h[2]}</a></li>`).join('');
+const ev=i=>i<0?FIN:EV[i];
+let s,best=0;try{best=+localStorage.getItem('krizmasasi-rekor')||0}catch{}
+const fresh=()=>{const a=EV.map((_,i)=>i);for(let i=a.length-1;i;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}
+ return{q:[...a.slice(0,9),-1],n:0,pick:null,ok:0,cash:5e4,sh:[100,100,100,100,100],pr:[100,100,100,100,100],miss:[],msg:'',end:false}};
+const total=()=>s.cash+s.sh.reduce((t,x,i)=>t+x*s.pr[i],0);
+const idle=()=>5e4+s.pr.reduce((t,p)=>t+100*p,0);
+const enter=()=>{if(s.q[s.n]<0)s.pr=s.pr.map(p=>p*.75)};
+function choose(x){
+ if(s.pick!==null)return;
+ const e=ev(s.q[s.n]),a=[A,B,S][x],before=total();s.pick=x;
+ if(e.fin){
+  if(a===S){s.cash+=s.sh.reduce((t,q,i)=>t+q*s.pr[i],0)*.98;s.sh=s.sh.map(()=>0)}
+  if(a===A)s.cash-=before*.2;
+  s.pr=s.pr.map(p=>p*1.15);
+ }else{
+  if(a===A){const v=s.cash/2;s.cash-=v;s.sh[e.k]+=v*.98/(s.pr[e.k]*(1+(e.p||0)))}
+  if(a===S){const q=s.sh[e.k]/2;s.sh[e.k]-=q;s.cash+=q*s.pr[e.k]*.98}
+  s.pr[e.k]*=1+e.m;for(const i in e.o||{})s.pr[i]*=1+e.o[i];
+ }
+ const f=total()-before;
+ s.msg=(e.fin?'Fiyatlar %15 toparlandı.':CO[e.k][0]+' hissesi: '+(e.m?'%'+Math.round(Math.abs(e.m)*100)+(e.m>0?' yükseldi':' düştü'):'değişmedi')+'.')+' Bu turda '+(Math.abs(f)<.5?'coin\'in değişmedi.':F(Math.abs(f))+' coin '+(f>0?'kazandın.':'kaybettin.'));
+ if(a===e.r)s.ok++;else s.miss.push(s.q[s.n]);
+ draw();$('next').focus({preventScroll:true});document.querySelector('.why').scrollIntoView({block:'nearest'});
+}
+function next(){
+ if(s.n===9){s.end=true;if(s.ok>best){best=s.ok;try{localStorage.setItem('krizmasasi-rekor',best)}catch{}}}
+ else{s.n++;s.pick=null;enter()}
+ draw();scrollTo(0,0);$('head').focus({preventScroll:true});
+}
+function restart(){s=fresh();draw();scrollTo(0,0);$('head').focus({preventScroll:true})}
+$('city').innerHTML=CO.map(([,,c,roof],i)=>`<div><svg viewBox="0 0 160 330"><g class="body"><rect x="18" y="0" width="124" height="400" fill="${c}"/><rect x="106" y="0" width="36" height="400" fill="#0003"/>${Array.from({length:10},(_,r)=>[34,64,94].map((x,j)=>`<rect x="${x}" y="${18+r*36}" width="16" height="20" rx="2" fill="${(r*3+j+i)%4?'#ffe9a8':'#0004'}"/>`).join('')).join('')}</g><g class="roof">${roof}</g></svg></div>`).join('');
+document.querySelectorAll('.city svg').forEach(v=>v.style.overflow='hidden');
+function draw(){
+ const e=ev(s.q[s.n]),on=i=>!s.end&&(e.fin||e.k===i);
+ $('tur').textContent=s.n+1+'/10';$('dogru').textContent=s.ok;$('coin').textContent=F(total());
+ [...$('city').children].forEach((d,i)=>{d.classList.toggle('on',on(i)||s.end);
+  const y=330-Math.max(40,Math.min(215,s.pr[i]*1.35));
+  d.querySelector('.body').style.transform=`translateY(${y}px)`;d.querySelector('.roof').style.transform=`translate(80px,${y}px)`});
+ $('names').innerHTML=CO.map((c,i)=>`<div class="${on(i)?'on':''}"><b>${c[0]}</b><span>${c[1]}</span><span>${F(s.pr[i])} coin</span></div>`).join('');
+ if(s.end){
+  const t=total(),d=idle(),k=s.ok>8?'Kriz ustası':s.ok>6?'Soğukkanlı yatırımcı':s.ok>4?'Dikkatli çırak':'Acemi yatırımcı';
+  $('play').innerHTML=`<h2 id="head" tabindex="-1">${k}: 10 soruda ${s.ok} doğru</h2>
+  <p>100.000 coin ile başladın, ${F(t)} coin ile bitirdin. Hiçbir işlem yapmasaydın ${F(d)} coin'in olacaktı. En iyi skorun: ${best} doğru.</p>
+  ${s.miss.length?`<h3>Tekrar bakman gerekenler</h3><ul class="missed">${s.miss.map(i=>{const e=ev(i);return`<li><b>${e.t}</b><br>Doğrusu: ${e.c[[A,B,S].indexOf(e.r)]}.</li>`}).join('')}</ul>`:'<p>Hiç yanlışın yok.</p>'}
+  <div class="row"><button class="go" id="again">Yeniden oyna</button><button id="copy">Sonucu kopyala</button></div><p class="who">Her oyunda 15 olaydan 9'u karışık sırayla gelir, son tur hep aynıdır.</p>`;
+  $('again').onclick=restart;
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(`Borsa Oyunu'nda 10 soruda ${s.ok} doğru yaptım ve ${F(t)} coin ile bitirdim. Unvanım: ${k}.`);$('copy').textContent='Kopyalandı'}catch{$('copy').textContent='Kopyalanamadı'}};
+  return}
+ const p=s.pick,done=p!==null,win=done&&[A,B,S][p]===e.r;
+ $('play').innerHTML=`<p class="who">${e.fin?'Son tur · Bütün piyasa':CO[e.k][0]+' · '+CO[e.k][1]+' · Elindeki hisse: '+F(s.sh[e.k]*s.pr[e.k])+' coin'} · Nakit: ${F(s.cash)} coin</p>
+ <h2 id="head" tabindex="-1">${e.t}</h2><p>${e.d}</p>
+ <div class="acts">${e.c.map((c,i)=>{const r=[A,B,S][i]===e.r,k=done?(r?'ok':i===p?'no':''):'';return`<button data-i="${i}" class="${k}" ${done?'disabled':''}>${c}${k?`<small>${r?(i===p?'Senin cevabın, doğru':'Doğru cevap'):'Senin cevabın, yanlış'}</small>`:''}</button>`}).join('')}</div>
+ ${done?`<div class="why"><strong class="${win?'ok':'no'}">${win?'Doğru karar':'Yanlış karar'}</strong><p>${e.w}</p><p><b>${s.msg}</b></p></div><div class="why hist"><h3>Tarihte ne oldu?</h3><p><b>${e.h[0]}.</b> ${e.h[1]}</p></div><button class="go" id="next">${s.n===9?'Sonucu gör':'Sıradaki olay'}</button>`:''}`;
+ $('play').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+ if(done)$('next').onclick=next;
+}
+const h=window.claude?.hot,start=d=>{s=d&&d.q?d:fresh();draw()};
+h?.snapshot?.(()=>s);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
